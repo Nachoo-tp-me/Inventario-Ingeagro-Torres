@@ -111,7 +111,9 @@ test("Bloques 1/2/4: migraciones, stock, códigos, RLS y concurrencia en Postgre
     assert.equal(sql("postgres", "select current_setting('data_directory');").replaceAll("\\", "/").toLowerCase(), data.replaceAll("\\", "/").toLowerCase());
     t.diagnostic(`ISOLATED: 127.0.0.1:${port}; cluster=${marker}; artifacts=${directory}`);
     sql("postgres", bootstrap);
-    const migrations = (await readdir(path.join(root, "supabase/migrations"))).filter(name => name.endsWith(".sql")).sort();
+    // Ensayo del paso V1 -> V2: compara funciones y políticas V1 con su estado «antes». 20261126000000_authorized_accounts las cambia a
+    // propósito (UUID fijo -> es_cuenta_autorizada), así que queda fuera de este ensayo; la cubre tests/authorized-accounts.local.mjs.
+    const migrations = (await readdir(path.join(root, "supabase/migrations"))).filter(name => name.endsWith(".sql") && name < "20261126000000").sort();
     const expansion = ["20261014000000_physical_locations_and_code_registry.sql", "20261014010000_movement_location_code_snapshots.sql"];
     const renaming = "20261014020000_authorized_box_code_rename.sql";
     for (const migration of [...expansion, renaming]) assert.ok(migrations.includes(migration));

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { AUTHORIZED_USER_ID } from "@/lib/authorized-user";
+import { isAuthorizedAccount } from "@/lib/authorized-user";
 import { createSupabaseClient } from "@/lib/supabase/client";
 
 export function LoginForm({ denied = false }: { denied?: boolean }) {
@@ -37,7 +37,7 @@ export function LoginForm({ denied = false }: { denied?: boolean }) {
         }
         return;
       }
-      if (data.user.id !== AUTHORIZED_USER_ID) {
+      if (!(await isAuthorizedAccount(supabase))) {
         await supabase.auth.signOut();
         setMessage("Esta cuenta no tiene acceso al inventario.");
         return;

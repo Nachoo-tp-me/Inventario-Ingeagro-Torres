@@ -1,7 +1,7 @@
 import { Boxes, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
-import { AUTHORIZED_USER_ID } from "@/lib/authorized-user";
+import { isAuthorizedAccount } from "@/lib/authorized-user";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -12,7 +12,9 @@ export default async function LoginPage({
 }) {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
-  if (data?.claims?.sub === AUTHORIZED_USER_ID) redirect("/");
+  // Si no se puede comprobar, se muestra el formulario (nunca un error ni una redirección engañosa).
+  const authorized = data?.claims ? await isAuthorizedAccount(supabase).catch(() => false) : false;
+  if (authorized) redirect("/");
   const { acceso } = await searchParams;
 
   return (
